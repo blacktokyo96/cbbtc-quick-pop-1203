@@ -66,10 +66,9 @@ def _with_ids(orders, seq):
 def _final_sells(s, qty, close, need, per, slip):
     value = s.value(SYMBOL, qty, close)
     sq = _slice_qty(close)
-    k = per
-    if k > need:
-        k = need
-    k = k - 1
+    # k slices plus one sell-all = k + 1 fills, at most `need` fills in
+    # total; keep at least one unit of value in the remainder.
+    k = min(per, need) - 1
     cap = (value - 1) // SLICE
     if k > cap:
         k = cap
